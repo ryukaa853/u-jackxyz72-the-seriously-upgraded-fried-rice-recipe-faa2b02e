@@ -21,6 +21,20 @@ function validateLine(line: string): void {
   if (line.trim().length === 0) {
     throw new Error("entry text must not be whitespace only");
   }
+  if (line !== line.trim()) {
+    throw new Error("entry text must not have leading or trailing whitespace");
+  }
+  // The scorer counts non-whitespace characters, so gate on those too:
+  // a recipe padded with spaces must not slip past the 1000-char limit.
+  const nonWhitespace = line.replace(/\s/g, "").length;
+  if (nonWhitespace < 1 || nonWhitespace > 1000) {
+    throw new Error(
+      `entry text must be 1-1000 non-whitespace characters, got ${nonWhitespace}`,
+    );
+  }
+  if (line.includes("\r")) {
+    throw new Error("entry text must not contain carriage returns");
+  }
 }
 
 validateLine(LINE);
